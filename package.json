@@ -1,6 +1,6 @@
 {
   "name": "billionverify-mcp",
-  "version": "1.1.1",
+  "version": "1.2.0",
   "mcpName": "io.github.BillionVerify/billionverify-mcp",
   "description": "BillionVerify MCP Server - AI-native email verification",
   "type": "module",
