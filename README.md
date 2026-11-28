@@ -124,9 +124,10 @@ npm start
 | `get_account_balance` | Check your credit balance |
 | `get_verification_history` | List verification history (paginated) |
 | `get_verification_stats` | Aggregated statistics for 7d / 30d / 90d / 1y |
-| `get_task_status` | Poll the status of an async file verification job |
+| `get_task_status` | Poll the status of an async file verification job (includes `file_name`) |
+| `list_file_jobs` | List file verification jobs, newest first, with a status filter and cursor paging |
 | `get_download_url` | Get download URL for results with status filters |
-| `create_webhook` | Subscribe to file completion events |
+| `create_webhook` | Subscribe to `file.completed`, `file.failed`, `domain_search.completed` and `domain_search.batch_completed` |
 | `list_webhooks` | List all configured webhooks |
 | `delete_webhook` | Remove a webhook |
 | `health_check` | Check server health |

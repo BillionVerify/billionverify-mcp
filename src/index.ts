@@ -62,7 +62,14 @@ class BillionVerifyClient {
   }
 
   async getTaskStatus(taskId: string) {
-    return this.request("GET", `/v1/verify/file/${taskId}`);
+    return this.request("GET", `/v1/verify/file/${encodeURIComponent(taskId)}`);
+  }
+
+  async listFileJobs(limit: number, status?: string, cursor?: string) {
+    const params = new URLSearchParams({ limit: String(limit) });
+    if (status) params.set("status", status);
+    if (cursor) params.set("cursor", cursor);
+    return this.request("GET", `/v1/verify/file?${params}`);
   }
 
   async getDownloadUrl(jobId: string, filters: Record<string, boolean>) {
@@ -219,6 +226,26 @@ server.tool(
   }
 );
 
+// list_file_jobs
+server.tool(
+  "list_file_jobs",
+  "List file verification jobs, newest first, with file name, status and counts. Pass next_cursor as cursor while has_more is true.",
+  {
+    limit: z.number().int().min(1).max(100).default(20).describe("Jobs per page (1-100)"),
+    status: z
+      .enum(["preparing", "pending", "running", "processing", "merging", "paused", "completed", "completed_with_warning", "failed", "cancelled"])
+      .optional()
+      .describe("Only jobs in this status"),
+    cursor: z.string().optional().describe("next_cursor from the previous page"),
+    api_key: z.string().optional().describe("BillionVerify API key (optional if BILLIONVERIFY_API_KEY env is set)"),
+  },
+  async ({ limit, status, cursor, api_key }) => {
+    const client = getClient(api_key);
+    const result = await client.listFileJobs(limit, status, cursor);
+    return toText(result);
+  }
+);
+
 // get_download_url
 server.tool(
   "get_download_url",
@@ -243,10 +270,15 @@ server.tool(
 // create_webhook
 server.tool(
   "create_webhook",
-  "Create a webhook to receive file verification completion notifications",
+  "Create a webhook to receive notifications when file verification jobs and domain searches end",
   {
     url: z.string().url().describe("HTTPS URL to receive webhook events"),
-    events: z.array(z.enum(["file.completed", "file.failed"])).min(1).describe("Events to subscribe to"),
+    events: z
+      .array(z.enum(["file.completed", "file.failed", "domain_search.completed", "domain_search.batch_completed"]))
+      .min(1)
+      .describe(
+        "Events to subscribe to. domain_search.completed and domain_search.batch_completed are sent for completed, completed_with_warning and failed (see data.status)"
+      ),
     api_key: z.string().optional().describe("BillionVerify API key (optional if BILLIONVERIFY_API_KEY env is set)"),
   },
   async ({ url, events, api_key }) => {
