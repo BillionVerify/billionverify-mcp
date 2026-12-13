@@ -3,6 +3,7 @@ name: Publish to npm and MCP Registry
 on:
   release:
     types: [published]
+  workflow_dispatch:
 
 jobs:
   publish:
@@ -22,7 +23,15 @@ jobs:
       - run: npm install -g npm@latest
       - run: npm ci
       - run: npm run build
-      - run: npm publish --access public
+      # A re-run (or a manual dispatch for the MCP Registry) must not fail on a version npm already has.
+      - name: Publish to npm
+        run: |
+          VERSION=$(jq -r .version package.json)
+          if npm view "billionverify-mcp@${VERSION}" version >/dev/null 2>&1; then
+            echo "billionverify-mcp@${VERSION} is already on npm"
+          else
+            npm publish --access public
+          fi
 
   # Separate job: only the pinned, checksum-verified publisher gets this job's OIDC token.
   # Runs after npm publish because the registry checks mcpName in the published npm package.
@@ -54,6 +63,12 @@ jobs:
           done
           echo "billionverify-mcp@${VERSION} not on npm after 10 minutes" >&2
           exit 1
+
+      # server.json must carry the package version, or the registry rejects it as a duplicate.
+      - name: Sync server.json with package.json
+        run: |
+          VERSION=$(jq -r .version package.json)
+          jq --arg v "$VERSION" '.version = $v | .packages |= map(.version = $v)' server.json > server.tmp && mv server.tmp server.json
 
       - run: ./mcp-publisher login github-oidc
       - run: ./mcp-publisher publish
