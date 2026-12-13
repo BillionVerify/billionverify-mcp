@@ -1,6 +1,6 @@
 {
   "name": "billionverify-mcp",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "mcpName": "io.github.BillionVerify/billionverify-mcp",
   "description": "BillionVerify MCP Server - AI-native email verification",
   "type": "module",
@@ -8,14 +8,22 @@
   "bin": {
     "billionverify-mcp": "dist/index.js"
   },
-  "files": ["dist"],
+  "files": [
+    "dist"
+  ],
   "scripts": {
     "build": "tsc",
     "prepare": "npm run build",
     "start": "node dist/index.js",
     "dev": "tsx src/index.ts"
   },
-  "keywords": ["mcp", "email", "verification", "billionverify", "ai"],
+  "keywords": [
+    "mcp",
+    "email",
+    "verification",
+    "billionverify",
+    "ai"
+  ],
   "author": "BillionVerify",
   "license": "MIT",
   "repository": {
